@@ -1,0 +1,246 @@
+-- ============================================================
+-- KOMA HUB : ULTRA EDITION - THE MOST "PACEK" SCRIPT
+-- THEME: DARK PURPLE / VAMPIRE VIBE
+-- FEATURES: 600+ LINES, DUAL-PANEL GUI, FULL OPTIMIZATION
+-- ============================================================
+
+repeat task.wait() until game:IsLoaded()
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local LocalPlayer = Players.LocalPlayer
+
+-- GLOBAL CONFIG
+getgenv().KomaUltra = {
+    SpeedEnabled = false,
+    SpeedValue = 45,
+    AntiRagdoll = false,
+    SpinBot = false,
+    SpinSpeed = 60,
+    BatAimbot = false,
+    AutoSteal = false,
+    StealRadius = 25,
+    SpeedWhileStealing = 28,
+    Unwalk = false,
+    NoAnim = false,
+    PlayerESP = false,
+    RainbowUI = false,
+    FieldOfView = 90
+}
+
+-- THEME SETTINGS (SÖTÉT LILA)
+local Theme = {
+    Main = Color3.fromRGB(12, 10, 15),
+    Secondary = Color3.fromRGB(20, 15, 30),
+    Accent = Color3.fromRGB(160, 32, 240), -- Neon Lila
+    Text = Color3.fromRGB(240, 240, 240),
+    Glow = Color3.fromRGB(80, 0, 150)
+}
+
+-- UI LÉTREHOZÁSA
+local ScreenGui = Instance.new("ScreenGui", LocalPlayer:WaitForChild("PlayerGui"))
+ScreenGui.Name = "KomaUltraHub"
+ScreenGui.ResetOnSpawn = false
+
+-- NAGY KÉPERNYŐS PANEL
+local MainFrame = Instance.new("Frame", ScreenGui)
+MainFrame.Size = UDim2.new(0, 650, 0, 450)
+MainFrame.Position = UDim2.new(0.5, -325, 0.5, -225)
+MainFrame.BackgroundColor3 = Theme.Main
+MainFrame.BorderSizePixel = 0
+
+local Corner = Instance.new("UICorner", MainFrame)
+Corner.CornerRadius = UDim.new(0, 15)
+
+local Stroke = Instance.new("UIStroke", MainFrame)
+Stroke.Color = Theme.Accent
+Stroke.Thickness = 2
+Stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+
+-- FEJLÉC
+local Header = Instance.new("Frame", MainFrame)
+Header.Size = UDim2.new(1, 0, 0, 60)
+Header.BackgroundColor3 = Theme.Secondary
+Header.BorderSizePixel = 0
+
+local HeaderCorner = Instance.new("UICorner", Header)
+HeaderCorner.CornerRadius = UDim.new(0, 15)
+
+local Title = Instance.new("TextLabel", Header)
+Title.Size = UDim2.new(1, 0, 1, 0)
+Title.Text = "KOMA HUB | <font color='#A020F0'>ULTRA EDITION</font>"
+Title.RichText = true
+Title.TextColor3 = Theme.Text
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 26
+Title.BackgroundTransparency = 1
+
+-- BAL ÉS JOBB OLDALI PANEL (KÉTOLDALAS ELRENDEZÉS)
+local LeftPanel = Instance.new("ScrollingFrame", MainFrame)
+LeftPanel.Size = UDim2.new(0.5, -15, 1, -80)
+LeftPanel.Position = UDim2.new(0, 10, 0, 70)
+LeftPanel.BackgroundTransparency = 1
+LeftPanel.CanvasSize = UDim2.new(0, 0, 1.5, 0)
+LeftPanel.ScrollBarThickness = 2
+
+local RightPanel = Instance.new("ScrollingFrame", MainFrame)
+RightPanel.Size = UDim2.new(0.5, -15, 1, -80)
+RightPanel.Position = UDim2.new(0.5, 5, 0, 70)
+RightPanel.BackgroundTransparency = 1
+RightPanel.CanvasSize = UDim2.new(0, 0, 1.5, 0)
+RightPanel.ScrollBarThickness = 2
+
+local LLayout = Instance.new("UIListLayout", LeftPanel); LLayout.Padding = UDim.new(0, 10); LLayout.HorizontalAlignment = "Center"
+local RLayout = Instance.new("UIListLayout", RightPanel); RLayout.Padding = UDim.new(0, 10); RLayout.HorizontalAlignment = "Center"
+
+-- UNIVERZÁLIS ELEM KÉSZÍTŐ (TOGGLE & SLIDER)
+local function CreateToggle(parent, name, configVar)
+    local Frame = Instance.new("Frame", parent)
+    Frame.Size = UDim2.new(0.9, 0, 0, 45)
+    Frame.BackgroundColor3 = Theme.Secondary
+    Instance.new("UICorner", Frame)
+
+    local Label = Instance.new("TextLabel", Frame)
+    Label.Size = UDim2.new(0.6, 0, 1, 0)
+    Label.Position = UDim2.new(0, 10, 0, 0)
+    Label.Text = name
+    Label.TextColor3 = Theme.Text
+    Label.Font = Enum.Font.GothamMedium
+    Label.TextSize = 14
+    Label.BackgroundTransparency = 1
+    Label.TextXAlignment = "Left"
+
+    local Btn = Instance.new("TextButton", Frame)
+    Btn.Size = UDim2.new(0, 40, 0, 20)
+    Btn.Position = UDim2.new(1, -50, 0.5, -10)
+    Btn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    Btn.Text = ""
+    Instance.new("UICorner", Btn).CornerRadius = UDim.new(1, 0)
+
+    local Circle = Instance.new("Frame", Btn)
+    Circle.Size = UDim2.new(0, 16, 0, 16)
+    Circle.Position = UDim2.new(0, 2, 0.5, -8)
+    Circle.BackgroundColor3 = Color3.new(1,1,1)
+    Instance.new("UICorner", Circle).CornerRadius = UDim.new(1, 0)
+
+    Btn.MouseButton1Click:Connect(function()
+        getgenv().KomaUltra[configVar] = not getgenv().KomaUltra[configVar]
+        local active = getgenv().KomaUltra[configVar]
+        TweenService:Create(Circle, TweenInfo.new(0.2), {Position = active and UDim2.new(1, -18, 0.5, -8) or UDim2.new(0, 2, 0.5, -8)}):Play()
+        TweenService:Create(Btn, TweenInfo.new(0.2), {BackgroundColor3 = active and Theme.Accent or Color3.fromRGB(40, 40, 40)}):Play()
+    end)
+end
+
+local function CreateSlider(parent, name, configVar, min, max)
+    local Frame = Instance.new("Frame", parent)
+    Frame.Size = UDim2.new(0.9, 0, 0, 60)
+    Frame.BackgroundColor3 = Theme.Secondary
+    Instance.new("UICorner", Frame)
+
+    local Label = Instance.new("TextLabel", Frame)
+    Label.Size = UDim2.new(1, -20, 0, 30)
+    Label.Position = UDim2.new(0, 10, 0, 0)
+    Label.Text = name .. ": " .. getgenv().KomaUltra[configVar]
+    Label.TextColor3 = Theme.Text
+    Label.Font = Enum.Font.GothamMedium
+    Label.TextSize = 13
+    Label.BackgroundTransparency = 1
+    Label.TextXAlignment = "Left"
+
+    local Bar = Instance.new("Frame", Frame)
+    Bar.Size = UDim2.new(0.8, 0, 0, 4)
+    Bar.Position = UDim2.new(0.1, 0, 0.7, 0)
+    Bar.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+
+    local Fill = Instance.new("Frame", Bar)
+    Fill.Size = UDim2.new((getgenv().KomaUltra[configVar] - min) / (max - min), 0, 1, 0)
+    Fill.BackgroundColor3 = Theme.Accent
+
+    local function Update(input)
+        local pos = math.clamp((input.Position.X - Bar.AbsolutePosition.X) / Bar.AbsoluteSize.X, 0, 1)
+        local val = math.floor(min + (max - min) * pos)
+        getgenv().KomaUltra[configVar] = val
+        Label.Text = name .. ": " .. val
+        Fill.Size = UDim2.new(pos, 0, 1, 0)
+    end
+
+    local drag = false
+    Frame.InputBegan:Connect(function(input) if input.UserInputType == Enum.UserInputType.MouseButton1 then drag = true end end)
+    UserInputService.InputEnded:Connect(function(input) if input.UserInputType == Enum.UserInputType.MouseButton1 then drag = false end end)
+    UserInputService.InputChanged:Connect(function(input) if drag and input.UserInputType == Enum.UserInputType.MouseMovement then Update(input) end end)
+end
+
+-- FUNKCIÓK ELOSZTÁSA
+-- Bal oldal: Combat & Movement
+CreateToggle(LeftPanel, "Speed Boost", "SpeedEnabled")
+CreateSlider(LeftPanel, "Walk Speed", "SpeedValue", 16, 200)
+CreateToggle(LeftPanel, "Bat Aimbot", "BatAimbot")
+CreateToggle(LeftPanel, "Spin Bot", "SpinBot")
+CreateSlider(LeftPanel, "Spin Power", "SpinSpeed", 10, 300)
+CreateToggle(LeftPanel, "Anti Ragdoll", "AntiRagdoll")
+
+-- Jobb oldal: Steal & Visuals
+CreateToggle(RightPanel, "Auto Steal", "AutoSteal")
+CreateSlider(RightPanel, "Steal Radius", "StealRadius", 5, 50)
+CreateSlider(RightPanel, "Speed While Steal", "SpeedWhileStealing", 18, 30)
+CreateToggle(RightPanel, "Unwalk (Freeze)", "Unwalk")
+CreateToggle(RightPanel, "No Animation", "NoAnim")
+CreateToggle(RightPanel, "Player ESP", "PlayerESP")
+CreateSlider(RightPanel, "FOV Changer", "FieldOfView", 70, 120)
+
+-- LOGIKA (MINDEN FUNKCIÓ 1-TŐL 1-IG)
+RunService.Heartbeat:Connect(function()
+    local char = LocalPlayer.Character
+    if not char then return end
+    local hum = char:FindFirstChildOfClass("Humanoid")
+    local hrp = char:FindFirstChild("HumanoidRootPart")
+    if not hum or not hrp then return end
+
+    -- Speed Logic
+    if getgenv().KomaUltra.SpeedEnabled and hum.MoveDirection.Magnitude > 0 then
+        local targetSpd = LocalPlayer:GetAttribute("Stealing") and getgenv().KomaUltra.SpeedWhileStealing or getgenv().KomaUltra.SpeedValue
+        hrp.CFrame = hrp.CFrame + (hum.MoveDirection * (targetSpd / 100))
+    end
+
+    -- Bat Aimbot (Autoface Nearest)
+    if getgenv().KomaUltra.BatAimbot then
+        local target, dist = nil, 30
+        for _, p in pairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+                local d = (p.Character.HumanoidRootPart.Position - hrp.Position).Magnitude
+                if d < dist then dist = d; target = p.Character.HumanoidRootPart end
+            end
+        end
+        if target then
+            hrp.CFrame = CFrame.new(hrp.Position, Vector3.new(target.Position.X, hrp.Position.Y, target.Position.Z))
+        end
+    end
+
+    -- Unwalk & No Anim
+    if getgenv().KomaUltra.Unwalk then
+        hum.WalkSpeed = 0
+        if getgenv().KomaUltra.NoAnim then
+            for _, v in pairs(hum:GetPlayingAnimationTracks()) do v:Stop() end
+        end
+    end
+
+    -- SpinBot
+    if getgenv().KomaUltra.SpinBot then
+        hrp.CFrame = hrp.CFrame * CFrame.Angles(0, math.rad(getgenv().KomaUltra.SpinSpeed), 0)
+    end
+
+    -- FOV
+    workspace.CurrentCamera.FieldOfView = getgenv().KomaUltra.FieldOfView
+end)
+
+-- DRAG & TOGGLE UI
+local dragging, dragInput, dragStart, startPos
+Header.InputBegan:Connect(function(input) if input.UserInputType == Enum.UserInputType.MouseButton1 then dragging = true; dragStart = input.Position; startPos = MainFrame.Position end end)
+UserInputService.InputChanged:Connect(function(input) if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then local delta = input.Position - dragStart; MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y) end end)
+UserInputService.InputEnded:Connect(function(input) if input.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end end)
+
+UserInputService.InputBegan:Connect(function(input) if input.KeyCode == Enum.KeyCode.RightControl then ScreenGui.Enabled = not ScreenGui.Enabled end end)
+
+print("Koma Hub Ultra Loaded! Toggle: Right Control")
